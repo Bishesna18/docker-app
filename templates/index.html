@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple App🌸</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blush: #fff0f5;
+            --petal: #ffd1e3;
+            --rose: #ff8fb8;
+            --raspberry: #d6336c;
+            --wine: #7a2e4d;
+        }
+
+        /* Reset Default Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+        }
+
+        /* Soft pink background */
+        body {
+            background: linear-gradient(160deg, #ffe9f2 0%, #ffd1e3 55%, #ffb8d3 100%);
+            color: var(--wine);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Flowers scattered in the background */
+        .flower {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .f1 { width: 130px; top: 4%;  left: 5%;   color: #ff9ec4; transform: rotate(15deg); }
+        .f2 { width: 90px;  top: 12%; right: 8%;  color: #ffb3d1; transform: rotate(-25deg); }
+        .f3 { width: 160px; bottom: 6%; left: 8%; color: #ffb3d1; transform: rotate(40deg); }
+        .f4 { width: 110px; bottom: 10%; right: 6%; color: #ff9ec4; transform: rotate(-10deg); }
+        .f5 { width: 60px;  top: 48%; left: 3%;   color: #ffc6dc; transform: rotate(60deg); }
+        .f6 { width: 70px;  top: 40%; right: 3%;  color: #ffc6dc; transform: rotate(-50deg); }
+
+        /* Frosted pink container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            width: 100%;
+            padding: 40px 30px 30px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            box-shadow: 0 10px 35px rgba(214, 51, 108, 0.2);
+            border: 2px solid rgba(255, 143, 184, 0.6);
+            text-align: center;
+        }
+
+        /* Flowers peeking from the container corners */
+        .corner {
+            position: absolute;
+            pointer-events: none;
+        }
+        .c-tl { width: 80px; top: -30px; left: -26px; color: #ff7aa8; transform: rotate(-15deg); }
+        .c-tr { width: 56px; top: -18px; right: -14px; color: #ffa6c9; transform: rotate(25deg); }
+        .c-bl { width: 52px; bottom: -18px; left: -14px; color: #ffa6c9; transform: rotate(10deg); }
+        .c-br { width: 84px; bottom: -30px; right: -26px; color: #ff7aa8; transform: rotate(-30deg); }
+
+        /* Script heading */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-style: normal;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff5c9d, #b0124f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        /* Messages Box */
+        .messages {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 228, 238, 0.7);
+            border: 1px dashed var(--rose);
+            border-radius: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .messages p {
+            padding: 10px 14px;
+            background: #fff;
+            color: var(--wine);
+            border-radius: 18px 18px 18px 4px;
+            border: 1px solid #ffc2da;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            text-align: left;
+            box-shadow: 0 2px 6px rgba(214, 51, 108, 0.1);
+        }
+
+        /* Input */
+        input[type="text"] {
+            width: 100%;
+            padding: 13px;
+            border: 2px solid var(--rose);
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--wine);
+            border-radius: 999px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        input[type="text"]::placeholder {
+            color: #c77a9b;
+            font-style: italic;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--raspberry);
+            box-shadow: 0 0 0 4px rgba(255, 143, 184, 0.35);
+            outline: none;
+        }
+
+        /* Submit Button */
+        input[type="submit"] {
+            width: 100%;
+            margin-top: 12px;
+            padding: 13px;
+            background: linear-gradient(135deg, #e0457f, #b0124f);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 17px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            box-shadow: 0 6px 18px rgba(214, 51, 108, 0.45);
+            transform: translateY(-2px);
+        }
+
+        input[type="submit"]:focus-visible {
+            outline: 3px solid #ffb3d1;
+            outline-offset: 3px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 36px 20px 24px;
+            }
+
+            h1 {
+                font-size: 2.4rem;
+            }
+
+            input[type="text"], input[type="submit"] {
+                font-size: 14px;
+            }
+
+            .f1, .f3 { width: 90px; }
+            .f5, .f6 { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Reusable flower shape -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="flower" viewBox="0 0 100 100">
+                <g fill="currentColor">
+                    <ellipse cx="50" cy="26" rx="15" ry="23"/>
+                    <ellipse cx="50" cy="26" rx="15" ry="23" transform="rotate(72 50 50)"/>
+                    <ellipse cx="50" cy="26" rx="15" ry="23" transform="rotate(144 50 50)"/>
+                    <ellipse cx="50" cy="26" rx="15" ry="23" transform="rotate(216 50 50)"/>
+                    <ellipse cx="50" cy="26" rx="15" ry="23" transform="rotate(288 50 50)"/>
+                </g>
+                <circle cx="50" cy="50" r="10" fill="#ffd966"/>
+                <circle cx="50" cy="50" r="10" fill="none" stroke="#f2b134" stroke-width="2"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- Background flowers -->
+    <svg class="flower f1" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+    <svg class="flower f2" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+    <svg class="flower f3" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+    <svg class="flower f4" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+    <svg class="flower f5" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+    <svg class="flower f6" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+
+    <div class="container">
+        <!-- Corner flowers -->
+        <svg class="corner c-tl" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+        <svg class="corner c-tr" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+        <svg class="corner c-bl" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+        <svg class="corner c-br" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+
+        <h1>Simple App🌸</h1>
+
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message[0] }}</p>
+            {% endfor %}
+        </div>
+
+        <form id="messageForm">
+            <input type="text" name="new_message" placeholder="Type your message..." required>
+            <input type="submit" value="Send">
+        </form>
+    </div>
+
+    <!-- jQuery for Smooth AJAX Requests -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $("#messageForm").on("submit", function(event) {
+                event.preventDefault(); // Prevent page reload
+
+                let messageInput = $("input[name='new_message']");
+                let message = messageInput.val().trim();
+
+                if (message === "") {
+                    alert("Message cannot be empty!");
+                    return;
+                }
+
+                $.ajax({
+                    url: "/submit",
+                    type: "POST",
+                    data: { new_message: message },
+                    success: function(response) {
+                        if (response && response.message) {
+                            // .text() keeps user input from running as HTML
+                            $("<p>").text(response.message).appendTo(".messages");
+                            $(".messages").scrollTop($(".messages")[0].scrollHeight);
+                            messageInput.val("");
+                        } else {
+                            console.error("Unexpected response format:", response);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
