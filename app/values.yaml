@@ -59,6 +59,11 @@ app:
     #    hosts:
     #      - message-app.local
 
+  # PodDisruptionBudget - keep replicaCount / minReplicas at 2+ when this is on
+  pdb:
+    enabled: true
+    maxUnavailable: 1        # or use minAvailable: 1 (not both)
+
 db:
   name: mysql                # also becomes MYSQL_HOST for the app
   image:
