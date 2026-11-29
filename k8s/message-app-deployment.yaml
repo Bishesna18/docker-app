@@ -19,7 +19,7 @@ spec:
         image: bishesna/message-app:0.1
         env:
           - name: MYSQL_HOST
-            value: "mysql"
+            value: "mysql-headless"
           - name: MYSQL_PASSWORD
             value: "admin"
           - name: MYSQL_USER
