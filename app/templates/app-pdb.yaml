@@ -1,0 +1,16 @@
+{{- if .Values.app.pdb.enabled }}
+# Keeps app pods available during node drains / upgrades (voluntary disruptions).
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Values.app.name }}
+spec:
+  {{- if .Values.app.pdb.minAvailable }}
+  minAvailable: {{ .Values.app.pdb.minAvailable }}
+  {{- else }}
+  maxUnavailable: {{ .Values.app.pdb.maxUnavailable | default 1 }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app: {{ .Values.app.name }}
+{{- end }}

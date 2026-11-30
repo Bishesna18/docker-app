@@ -1,0 +1,24 @@
+app:
+  name: message-app
+  replicaCount: 2
+  image:
+    repository: bishesna/message-app
+    tag: "0.1"
+    pullPolicy: IfNotPresent
+  containerPort: 7000
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30004
+
+db:
+  name: mysql            # also becomes MYSQL_HOST for the app
+  image:
+    repository: mysql
+    tag: "8"
+    pullPolicy: IfNotPresent
+  port: 3306
+  rootPassword: "admin"
+  database: "mydb"
+  user: "root"
+  storage: 2Gi

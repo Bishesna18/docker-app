@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: mysql
+  name: mysql-headless
   labels:
     app: mysql
 spec:
-  type: ClusterIP  # Optional since ClusterIP is the default
+  clusterIP: None  # Optional since ClusterIP is the default
   selector:
     app: mysql    # Must match the labels on your target Pods
   ports:
