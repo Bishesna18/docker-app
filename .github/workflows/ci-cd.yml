@@ -1,0 +1,79 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch: {}          # also lets you run it by hand from the Actions tab
+
+env:
+  IMAGE_NAME: bishesna/message-app
+  GITOPS_REPO: Bishesna18/gitops-repo
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    # develop -> staging, main -> production (same secret/variable names in both)
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Check out the app code
+        uses: actions/checkout@v4
+
+      - name: Set the image tag (short commit SHA)
+        id: vars
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
+
+      - name: Check out the GitOps repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+
+      - name: Update the image tag in the environment's values file
+        working-directory: gitops
+        env:
+          TAG: ${{ steps.vars.outputs.tag }}
+          VALUES_FILE: ${{ vars.VALUES_FILE }}
+        run: |
+          yq -i '.app.image.tag = strenv(TAG)' "$VALUES_FILE"
+          echo "New values:"; grep -n "tag:" "$VALUES_FILE"
+
+      - name: Commit and push to the GitOps repo
+        working-directory: gitops
+        env:
+          TAG: ${{ steps.vars.outputs.tag }}
+          VALUES_FILE: ${{ vars.VALUES_FILE }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$VALUES_FILE"
+          if git diff --cached --quiet; then
+            echo "Tag already set, nothing to commit"; exit 0
+          fi
+          git commit -m "ci: deploy ${IMAGE_NAME}:${TAG} to ${{ github.ref_name == 'main' && 'production' || 'staging' }}"
+          # retry in case staging and prod push at the same time
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
