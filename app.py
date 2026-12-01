@@ -1,9 +1,10 @@
 import os
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_mysqldb import MySQL
-
+from prometheus_flask_exporter import PrometheusMetrics
 app = Flask(__name__)
-
+metrics = PrometheusMetrics(app)
+metrics.info('app_info', 'Message app info', version='1.0')
 # Configure MySQL from environment variables
 app.config['MYSQL_HOST'] = os.environ.get('MYSQL_HOST', 'localhost')
 app.config['MYSQL_USER'] = os.environ.get('MYSQL_USER', 'default_user')
@@ -44,4 +45,4 @@ def submit():
 
 if __name__ == '__main__':
     init_db()
-    app.run(host='0.0.0.0', port=7000, debug=True)
+    app.run(host='0.0.0.0', port=7000, debug=False)
